@@ -1,0 +1,83 @@
+{
+  "LinearRegression": {
+    "cv_metrics": {
+      "cv_rmse_mean": 691338.8710523286,
+      "cv_rmse_std": 21817.08251564572,
+      "cv_r2_mean": 0.9321875899031709
+    },
+    "val_metrics": {
+      "mae": 566612.0,
+      "rmse": 718358.15,
+      "mape": 27.3089,
+      "r2": 0.9388,
+      "med_ae": 477240.94
+    },
+    "train_time_s": 4.45
+  },
+  "RandomForest": {
+    "cv_metrics": {
+      "cv_rmse_mean": 920687.3040181876,
+      "cv_rmse_std": 99525.74481976309,
+      "cv_r2_mean": 0.8821602267333037
+    },
+    "val_metrics": {
+      "mae": 691894.12,
+      "rmse": 973282.27,
+      "mape": 20.8195,
+      "r2": 0.8877,
+      "med_ae": 434012.59
+    },
+    "train_time_s": 3.15
+  },
+  "GradientBoosting": {
+    "cv_metrics": {
+      "cv_rmse_mean": 189518.69523752868,
+      "cv_rmse_std": 9886.699137322992,
+      "cv_r2_mean": 0.9948701044549768
+    },
+    "val_metrics": {
+      "mae": 111417.83,
+      "rmse": 146802.42,
+      "mape": 3.3578,
+      "r2": 0.9974,
+      "med_ae": 80963.15
+    },
+    "train_time_s": 1.62,
+    "test_metrics": {
+      "mae": 122108.7,
+      "rmse": 180217.32,
+      "mape": 3.5032,
+      "r2": 0.9949,
+      "med_ae": 76059.61
+    }
+  },
+  "_meta": {
+    "best_model": "GradientBoosting",
+    "feature_count": 20,
+    "train_rows": 350,
+    "val_rows": 75,
+    "test_rows": 75,
+    "feature_cols": [
+      "area_sqft",
+      "bedrooms",
+      "bathrooms",
+      "property_age",
+      "price_per_sqft_listing",
+      "area_avg_price",
+      "area_median_ppsf",
+      "location_growth_rate_pct",
+      "ppsf_volatility",
+      "dld_median_price",
+      "dld_price_per_sqft",
+      "dld_transaction_count",
+      "rental_yield_pct",
+      "roi_estimate_pct",
+      "property_type",
+      "sqft_bucket",
+      "property_age_bucket",
+      "bedroom_encoded",
+      "bathroom_encoded",
+      "property_type_encoded"
+    ]
+  }
+}

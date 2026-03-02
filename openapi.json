@@ -1,0 +1,1281 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Dubai Real Estate Analytics API",
+    "description": "Dubai Real Estate Analytics & Investment Scoring API.\n\nProvides ML-powered property price prediction and a 4-dimension investment scoring engine (0\u2013100) for Dubai properties.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "summary": "Liveness probe",
+        "description": "Returns 200 OK immediately \u2014 confirms the process is alive.",
+        "operationId": "health_check_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/health/detailed": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "summary": "Detailed readiness probe",
+        "description": "Returns model load status and uptime. Suitable for readiness checks.",
+        "operationId": "health_detailed_api_v1_health_detailed_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/predictions/predict": {
+      "post": {
+        "tags": [
+          "Predictions"
+        ],
+        "summary": "Predict property price",
+        "description": "Run the ML model to predict the fair market price of a Dubai property. Returns the predicted price, price per sqft, and a 90% confidence interval. The property and prediction are persisted to the database.",
+        "operationId": "predict_price_api_v1_predictions_predict_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PredictRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/predictions/score": {
+      "post": {
+        "tags": [
+          "Predictions"
+        ],
+        "summary": "Compute investment score",
+        "description": "Compute the 4-dimension Investment Score (0\u2013100) for a property. Also runs price prediction if the ML model is loaded. Returns the full breakdown: undervaluation, rental yield, area growth, volatility.",
+        "operationId": "compute_investment_score_api_v1_predictions_score_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScoreRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/predictions/history": {
+      "get": {
+        "tags": [
+          "History"
+        ],
+        "summary": "Prediction history",
+        "description": "Return paginated prediction history with optional filters. Results are sorted newest-first.",
+        "operationId": "get_history_api_v1_predictions_history_get",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number (1-based)",
+              "default": 1,
+              "title": "Page"
+            },
+            "description": "Page number (1-based)"
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Items per page",
+              "default": 20,
+              "title": "Page Size"
+            },
+            "description": "Items per page"
+          },
+          {
+            "name": "community",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by community name (case-insensitive partial match)",
+              "title": "Community"
+            },
+            "description": "Filter by community name (case-insensitive partial match)"
+          },
+          {
+            "name": "score_band",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by score band: Strong Buy | Consider | Cautious | Avoid",
+              "title": "Score Band"
+            },
+            "description": "Filter by score band: Strong Buy | Consider | Cautious | Avoid"
+          },
+          {
+            "name": "request_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by request type: predict | score",
+              "title": "Request Type"
+            },
+            "description": "Filter by request type: predict | score"
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ISO 8601 start date (UTC)",
+              "title": "Date From"
+            },
+            "description": "ISO 8601 start date (UTC)"
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ISO 8601 end date (UTC)",
+              "title": "Date To"
+            },
+            "description": "ISO 8601 end date (UTC)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/predictions/history/{prediction_id}": {
+      "get": {
+        "tags": [
+          "History"
+        ],
+        "summary": "Get a single prediction by ID",
+        "operationId": "get_prediction_by_id_api_v1_predictions_history__prediction_id__get",
+        "parameters": [
+          {
+            "name": "prediction_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Prediction Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics": {
+      "get": {
+        "tags": [
+          "Analytics"
+        ],
+        "summary": "Analytics dashboard data",
+        "description": "Aggregated statistics across all prediction history. Useful for populating dashboard charts and KPI cards.",
+        "operationId": "get_analytics_api_v1_analytics_get",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 3650,
+              "minimum": 1,
+              "description": "Analyse predictions from the last N days (default: 90)",
+              "default": 90,
+              "title": "Days"
+            },
+            "description": "Analyse predictions from the last N days (default: 90)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AnalyticsResponse": {
+        "properties": {
+          "total_predictions": {
+            "type": "integer",
+            "title": "Total Predictions"
+          },
+          "date_range_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Range From"
+          },
+          "date_range_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Range To"
+          },
+          "price_distribution": {
+            "$ref": "#/components/schemas/PriceDistribution"
+          },
+          "score_summary": {
+            "$ref": "#/components/schemas/ScoreSummary"
+          },
+          "by_community": {
+            "items": {
+              "$ref": "#/components/schemas/CommunityStats"
+            },
+            "type": "array",
+            "title": "By Community"
+          },
+          "by_property_type": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "By Property Type",
+            "description": "prediction count by property type"
+          },
+          "top_communities_by_score": {
+            "items": {
+              "$ref": "#/components/schemas/CommunityStats"
+            },
+            "type": "array",
+            "title": "Top Communities By Score"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_predictions",
+          "date_range_from",
+          "date_range_to",
+          "price_distribution",
+          "score_summary",
+          "by_community",
+          "by_property_type",
+          "top_communities_by_score"
+        ],
+        "title": "AnalyticsResponse",
+        "description": "Full analytics response payload."
+      },
+      "CommunityStats": {
+        "properties": {
+          "community": {
+            "type": "string",
+            "title": "Community"
+          },
+          "total_predictions": {
+            "type": "integer",
+            "title": "Total Predictions"
+          },
+          "avg_predicted_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Predicted Price"
+          },
+          "avg_investment_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Investment Score"
+          },
+          "avg_rental_yield_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Rental Yield Pct"
+          },
+          "strong_buy_count": {
+            "type": "integer",
+            "title": "Strong Buy Count"
+          },
+          "consider_count": {
+            "type": "integer",
+            "title": "Consider Count"
+          },
+          "cautious_count": {
+            "type": "integer",
+            "title": "Cautious Count"
+          },
+          "avoid_count": {
+            "type": "integer",
+            "title": "Avoid Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "community",
+          "total_predictions",
+          "avg_predicted_price",
+          "avg_investment_score",
+          "avg_rental_yield_pct",
+          "strong_buy_count",
+          "consider_count",
+          "cautious_count",
+          "avoid_count"
+        ],
+        "title": "CommunityStats",
+        "description": "Aggregated statistics for a single Dubai community."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HistoryItem": {
+        "properties": {
+          "prediction_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Prediction Id"
+          },
+          "property_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Property Id"
+          },
+          "community": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Community"
+          },
+          "property_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Property Type"
+          },
+          "bedrooms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bedrooms"
+          },
+          "area_sqft": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Sqft"
+          },
+          "listing_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listing Price"
+          },
+          "predicted_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Predicted Price"
+          },
+          "investment_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Investment Score"
+          },
+          "score_band": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score Band"
+          },
+          "request_type": {
+            "type": "string",
+            "title": "Request Type"
+          },
+          "latency_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latency Ms"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "prediction_id",
+          "property_id",
+          "request_type",
+          "created_at"
+        ],
+        "title": "HistoryItem",
+        "description": "A single entry in the prediction history list."
+      },
+      "HistoryResponse": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "page",
+          "page_size",
+          "items"
+        ],
+        "title": "HistoryResponse",
+        "description": "Paginated prediction history."
+      },
+      "InvestmentScoreBreakdown": {
+        "properties": {
+          "investment_score": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Investment Score",
+            "description": "Composite Investment Score (0\u2013100)"
+          },
+          "score_band": {
+            "type": "string",
+            "title": "Score Band",
+            "description": "Score band: Strong Buy | Consider | Cautious | Avoid"
+          },
+          "score_undervaluation": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Score Undervaluation",
+            "description": "Undervaluation sub-score \u2014 how much below DLD market median (0\u2013100)"
+          },
+          "score_rental_yield": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Score Rental Yield",
+            "description": "Rental yield sub-score (0\u2013100)"
+          },
+          "score_area_growth": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Score Area Growth",
+            "description": "Area growth sub-score based on YoY DLD appreciation (0\u2013100)"
+          },
+          "score_volatility": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Score Volatility",
+            "description": "Risk/volatility sub-score \u2014 inverted price dispersion (0\u2013100)"
+          },
+          "rental_yield_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rental Yield Pct",
+            "description": "Gross rental yield % (annual_rent / listing_price \u00d7 100)"
+          },
+          "roi_estimate_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Roi Estimate Pct",
+            "description": "Estimated net ROI % after operating expenses"
+          }
+        },
+        "type": "object",
+        "required": [
+          "investment_score",
+          "score_band",
+          "score_undervaluation",
+          "score_rental_yield",
+          "score_area_growth",
+          "score_volatility"
+        ],
+        "title": "InvestmentScoreBreakdown",
+        "description": "Detailed breakdown of the composite investment score."
+      },
+      "PredictRequest": {
+        "properties": {
+          "property": {
+            "$ref": "#/components/schemas/PropertyInput",
+            "description": "Property features to run price prediction on"
+          }
+        },
+        "type": "object",
+        "required": [
+          "property"
+        ],
+        "title": "PredictRequest",
+        "description": "Request body for POST /predict.\n\nThe property payload is embedded directly \u2014 callers do not need to\ncreate a property first."
+      },
+      "PredictionOut": {
+        "properties": {
+          "prediction_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Prediction Id"
+          },
+          "property_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Property Id"
+          },
+          "request_type": {
+            "type": "string",
+            "title": "Request Type",
+            "description": "predict | score | full"
+          },
+          "predicted_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Predicted Price"
+          },
+          "price_per_sqft": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Per Sqft"
+          },
+          "confidence_interval_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence Interval Low"
+          },
+          "confidence_interval_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence Interval High"
+          },
+          "model_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Name"
+          },
+          "model_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Version"
+          },
+          "investment_score_breakdown": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InvestmentScoreBreakdown"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "latency_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latency Ms"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "prediction_id",
+          "property_id",
+          "request_type",
+          "created_at"
+        ],
+        "title": "PredictionOut",
+        "description": "Full response returned by POST /predict and POST /score.\n\n- ``predicted_price`` and CI bounds are populated by /predict\n- ``investment_score`` breakdown is populated by /score\n- A \"full\" request (POST /predict) returns both"
+      },
+      "PriceDistribution": {
+        "properties": {
+          "min_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Price"
+          },
+          "max_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Price"
+          },
+          "avg_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Price"
+          },
+          "median_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Price"
+          },
+          "p25_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P25 Price"
+          },
+          "p75_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P75 Price"
+          }
+        },
+        "type": "object",
+        "required": [
+          "min_price",
+          "max_price",
+          "avg_price",
+          "median_price",
+          "p25_price",
+          "p75_price"
+        ],
+        "title": "PriceDistribution",
+        "description": "Overall price distribution from prediction history."
+      },
+      "PropertyInput": {
+        "properties": {
+          "community": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Community",
+            "description": "Dubai community/district name (e.g. 'Downtown Dubai')",
+            "examples": [
+              "Downtown Dubai",
+              "Dubai Marina",
+              "JVC"
+            ]
+          },
+          "property_type": {
+            "type": "string",
+            "title": "Property Type",
+            "description": "Property type",
+            "examples": [
+              "Apartment",
+              "Villa",
+              "Townhouse",
+              "Penthouse",
+              "Studio"
+            ]
+          },
+          "bedrooms": {
+            "type": "number",
+            "maximum": 20.0,
+            "minimum": 0.0,
+            "title": "Bedrooms",
+            "description": "Number of bedrooms. Use 0 for Studio."
+          },
+          "bathrooms": {
+            "type": "number",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Bathrooms",
+            "description": "Number of bathrooms"
+          },
+          "area_sqft": {
+            "type": "number",
+            "maximum": 100000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Area Sqft",
+            "description": "Gross floor area in square feet"
+          },
+          "listing_price": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listing Price",
+            "description": "Advertised listing price in AED (optional \u2014 used for scoring)"
+          },
+          "build_year": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2030.0,
+                "minimum": 1950.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Year",
+            "description": "Year the property was built"
+          },
+          "dld_median_price": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dld Median Price",
+            "description": "DLD transaction median price for this community/type/beds (AED)"
+          },
+          "annual_rent": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annual Rent",
+            "description": "Annual rental income in AED (for yield calculation)"
+          },
+          "location_growth_rate_pct": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 200.0,
+                "minimum": -100.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Growth Rate Pct",
+            "description": "YoY price appreciation % for this community"
+          },
+          "ppsf_volatility": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ppsf Volatility",
+            "description": "Price-per-sqft volatility (normalised coefficient of variation)"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes",
+            "description": "Free-text notes from the caller"
+          }
+        },
+        "type": "object",
+        "required": [
+          "community",
+          "property_type",
+          "bedrooms",
+          "bathrooms",
+          "area_sqft"
+        ],
+        "title": "PropertyInput",
+        "description": "Input schema for property data submitted to /predict and /score.\n\nAll ML-required fields are validated and constrained here so that\nthe service layer receives clean, typed data."
+      },
+      "ScoreRequest": {
+        "properties": {
+          "property": {
+            "$ref": "#/components/schemas/PropertyInput",
+            "description": "Property features to compute investment score for"
+          }
+        },
+        "type": "object",
+        "required": [
+          "property"
+        ],
+        "title": "ScoreRequest",
+        "description": "Request body for POST /score.\n\n``listing_price`` inside the property payload is strongly recommended \u2014\nwithout it the undervaluation dimension will use a neutral (0.5) fallback."
+      },
+      "ScoreSummary": {
+        "properties": {
+          "avg_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Score"
+          },
+          "median_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Score"
+          },
+          "strong_buy_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strong Buy Pct",
+            "description": "% of predictions that are Strong Buy"
+          },
+          "consider_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consider Pct"
+          },
+          "cautious_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cautious Pct"
+          },
+          "avoid_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avoid Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "avg_score",
+          "median_score",
+          "strong_buy_pct",
+          "consider_pct",
+          "cautious_pct",
+          "avoid_pct"
+        ],
+        "title": "ScoreSummary",
+        "description": "Summary statistics for investment scores across all predictions."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

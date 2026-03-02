@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  # ─────────────────────────────────────────────────────────────────────────
+  # PostgreSQL Database
+  # ─────────────────────────────────────────────────────────────────────────
+  db:
+    image: postgres:15-alpine
+    container_name: dubai-re-db
+    environment:
+      POSTGRES_USER: dubai_user
+      POSTGRES_PASSWORD: dubai_pass
+      POSTGRES_DB: dubai_realestate
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dubai_user -d dubai_realestate"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # FastAPI Backend
+  # ─────────────────────────────────────────────────────────────────────────
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: dubai-re-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://dubai_user:dubai_pass@db:5432/dubai_realestate
+      - CORS_ORIGINS=http://localhost:8501,http://0.0.0.0:8501,http://frontend:8501
+      - APP_NAME=Dubai Real Estate Analytics API
+      - APP_VERSION=1.0.0
+      - API_V1_PREFIX=/api/v1
+      - LOG_LEVEL=INFO
+      # Ensure model path maps correctly
+      - MODEL_PATH=models/best_price_model.pkl
+    volumes:
+      # Map local models directory so re-training locally reflects in container
+      - ./models:/app/models
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Streamlit Frontend (Dashboard)
+  # ─────────────────────────────────────────────────────────────────────────
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: dubai-re-frontend
+    ports:
+      - "8501:8501"
+    environment:
+      # Internal Docker network URL routing to the backend service
+      - API_BASE_URL=http://backend:8000/api/v1
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

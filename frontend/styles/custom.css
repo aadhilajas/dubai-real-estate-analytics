@@ -1,0 +1,543 @@
+/* 
+frontend/styles/custom.css
+Premium dark-mode SaaS dashboard theme for Dubai Real Estate Analytics. 
+*/
+/* ── Google Font ─────────────────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+/* ── Reset & Root ────────────────────────────────────────────────────────── */
+html,
+body,
+[data-testid="stAppViewContainer"],
+[data-testid="stApp"] {
+    background-color: #030303 !important;
+    font-family: 'Inter', sans-serif !important;
+    color: #E2E8F0 !important;
+}
+
+[data-testid="stHeader"] {
+    background: transparent !important;
+}
+
+[data-testid="stToolbar"] {
+    display: none !important;
+}
+
+#MainMenu,
+footer {
+    visibility: hidden !important;
+}
+
+[data-testid="stDecoration"] {
+    display: none !important;
+}
+
+/* ── Main content area ───────────────────────────────────────────────────── */
+.main .block-container {
+    padding: 1.5rem 2rem 3rem 2rem !important;
+    max-width: 1400px !important;
+}
+
+/* ── Sidebar ────────────────────────────────────────────────────────────── */
+[data-testid="stSidebar"] {
+    background: #080808 !important;
+    border-right: 1px solid rgba(212, 175, 55, 0.15) !important;
+}
+
+[data-testid="stSidebar"] .block-container {
+    padding: 1.5rem 1rem !important;
+}
+
+[data-testid="stSidebarContent"] * {
+    color: #CBD5E0 !important;
+}
+
+/* ── Header / Brand ─────────────────────────────────────────────────────── */
+.dash-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 0 1.5rem 0;
+    border-bottom: 1px solid rgba(201, 168, 76, 0.2);
+    margin-bottom: 1.75rem;
+}
+
+.dash-brand {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #D4AF37 0%, #FFF5D1 50%, #D4AF37 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.dash-subtitle {
+    font-size: 0.8rem;
+    color: #64748B;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0, 212, 170, 0.1);
+    border: 1px solid rgba(0, 212, 170, 0.3);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 0.75rem;
+    color: #00D4AA;
+    font-weight: 500;
+}
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #00D4AA;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.3;
+    }
+}
+
+/* ── KPI Cards ──────────────────────────────────────────────────────────── */
+.kpi-card {
+    background: linear-gradient(135deg, #0A0A0A 0%, #121212 100%);
+    border: 1px solid rgba(212, 175, 55, 0.18);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.kpi-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(212, 175, 55, 0.5);
+    box-shadow: 0 8px 24px rgba(212, 175, 55, 0.15);
+}
+
+.kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 80px;
+    height: 80px;
+    background: radial-gradient(circle, rgba(201, 168, 76, 0.08) 0%, transparent 70%);
+    border-radius: 50%;
+}
+
+.kpi-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #64748B;
+    margin-bottom: 0.5rem;
+}
+
+.kpi-value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: #F1F5F9;
+    line-height: 1;
+}
+
+.kpi-delta {
+    font-size: 0.75rem;
+    margin-top: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.kpi-delta.up {
+    color: #00D4AA;
+}
+
+.kpi-delta.down {
+    color: #FF6B6B;
+}
+
+.kpi-delta.neutral {
+    color: #94A3B8;
+}
+
+.kpi-icon {
+    position: absolute;
+    top: 1.1rem;
+    right: 1.25rem;
+    font-size: 1.4rem;
+    opacity: 0.6;
+}
+
+/* ── Tabs ───────────────────────────────────────────────────────────────── */
+[data-testid="stTabs"] [role="tablist"] {
+    background: #0D1B2A !important;
+    border-radius: 12px !important;
+    padding: 4px !important;
+    border: 1px solid rgba(201, 168, 76, 0.15) !important;
+    gap: 4px !important;
+    margin-bottom: 1.5rem !important;
+}
+
+[data-testid="stTabs"] [role="tab"] {
+    border-radius: 8px !important;
+    font-size: 0.85rem !important;
+    font-weight: 500 !important;
+    color: #64748B !important;
+    padding: 0.5rem 1.25rem !important;
+    border: none !important;
+    background: transparent !important;
+    transition: all 0.2s ease !important;
+}
+
+[data-testid="stTabs"] [role="tab"]:hover {
+    color: #C9A84C !important;
+    background: rgba(201, 168, 76, 0.06) !important;
+}
+
+[data-testid="stTabs"] [aria-selected="true"] {
+    background: linear-gradient(135deg, rgba(201, 168, 76, 0.2), rgba(201, 168, 76, 0.08)) !important;
+    color: #C9A84C !important;
+    border: 1px solid rgba(201, 168, 76, 0.3) !important;
+    font-weight: 600 !important;
+}
+
+[data-testid="stTabs"] [role="tabpanel"] {
+    border: none !important;
+    padding-top: 0 !important;
+}
+
+/* ── Form / Input fields ────────────────────────────────────────────────── */
+[data-testid="stTextInput"] input,
+[data-testid="stNumberInput"] input,
+[data-testid="stSelectbox"] select,
+textarea {
+    background: #0D1B2A !important;
+    border: 1px solid rgba(201, 168, 76, 0.2) !important;
+    border-radius: 8px !important;
+    color: #E2E8F0 !important;
+    font-family: 'Inter', sans-serif !important;
+}
+
+[data-testid="stTextInput"] input:focus,
+[data-testid="stNumberInput"] input:focus {
+    border-color: #C9A84C !important;
+    box-shadow: 0 0 0 2px rgba(201, 168, 76, 0.15) !important;
+}
+
+[data-testid="stSelectbox"]>div>div>div {
+    background: #0D1B2A !important;
+    border: 1px solid rgba(201, 168, 76, 0.2) !important;
+    border-radius: 8px !important;
+    color: #E2E8F0 !important;
+}
+
+label,
+[data-testid="stWidgetLabel"] {
+    color: #94A3B8 !important;
+    font-size: 0.8rem !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.03em !important;
+}
+
+/* ── Primary button ─────────────────────────────────────────────────────── */
+[data-testid="stButton"]>button[kind="primary"],
+[data-testid="stFormSubmitButton"]>button {
+    background: linear-gradient(135deg, #C9A84C 0%, #A8843C 100%) !important;
+    color: #0A0F1E !important;
+    border: none !important;
+    border-radius: 10px !important;
+    font-weight: 700 !important;
+    font-size: 0.875rem !important;
+    letter-spacing: 0.03em !important;
+    padding: 0.625rem 1.75rem !important;
+    transition: all 0.2s ease !important;
+    box-shadow: 0 4px 15px rgba(201, 168, 76, 0.3) !important;
+}
+
+[data-testid="stButton"]>button[kind="primary"]:hover,
+[data-testid="stFormSubmitButton"]>button:hover {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 6px 20px rgba(201, 168, 76, 0.45) !important;
+}
+
+[data-testid="stButton"]>button[kind="secondary"] {
+    background: transparent !important;
+    border: 1px solid rgba(201, 168, 76, 0.3) !important;
+    color: #C9A84C !important;
+    border-radius: 10px !important;
+    font-weight: 500 !important;
+}
+
+/* ── Section cards ──────────────────────────────────────────────────────── */
+.section-card {
+    background: #0A0A0A;
+    border: 1px solid rgba(212, 175, 55, 0.12);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+}
+
+.section-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #E2E8F0;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.section-title span.icon {
+    font-size: 1.1rem;
+}
+
+/* ── Score gauge card ───────────────────────────────────────────────────── */
+.score-display {
+    text-align: center;
+    padding: 2rem 1rem;
+    background: linear-gradient(135deg, #0A0A0A 0%, #121212 100%);
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 12px;
+}
+
+.score-number {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 4rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.score-band-pill {
+    display: inline-block;
+    padding: 4px 16px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    margin-top: 0.5rem;
+}
+
+.band-strong-buy {
+    background: rgba(0, 212, 170, 0.15);
+    color: #00D4AA;
+    border: 1px solid rgba(0, 212, 170, 0.3);
+}
+
+.band-consider {
+    background: rgba(201, 168, 76, 0.15);
+    color: #C9A84C;
+    border: 1px solid rgba(201, 168, 76, 0.3);
+}
+
+.band-cautious {
+    background: rgba(251, 146, 60, 0.15);
+    color: #FB923C;
+    border: 1px solid rgba(251, 146, 60, 0.3);
+}
+
+.band-avoid {
+    background: rgba(255, 107, 107, 0.15);
+    color: #FF6B6B;
+    border: 1px solid rgba(255, 107, 107, 0.3);
+}
+
+/* ── Score dimensions ───────────────────────────────────────────────────── */
+.dim-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+}
+
+.dim-label {
+    font-size: 0.8rem;
+    color: #94A3B8;
+    min-width: 140px;
+}
+
+.dim-bar-wrap {
+    flex: 1;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 3px;
+    margin: 0 12px;
+    overflow: hidden;
+}
+
+.dim-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #C9A84C, #FFD77A);
+    transition: width 0.6s ease;
+}
+
+.dim-score {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #E2E8F0;
+    min-width: 36px;
+    text-align: right;
+}
+
+/* ── Price prediction box ────────────────────────────────────────────────── */
+.price-prediction-box {
+    background: linear-gradient(135deg, rgba(201, 168, 76, 0.1) 0%, rgba(201, 168, 76, 0.04) 100%);
+    border: 1px solid rgba(201, 168, 76, 0.3);
+    border-radius: 16px;
+    padding: 1.5rem 2rem;
+    text-align: center;
+}
+
+.predicted-price {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #C9A84C;
+    display: block;
+}
+
+.price-label {
+    font-size: 0.75rem;
+    color: #64748B;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.ci-range {
+    font-size: 0.8rem;
+    color: #94A3B8;
+    margin-top: 0.25rem;
+}
+
+/* ── History table ───────────────────────────────────────────────────────── */
+[data-testid="stDataFrame"] {
+    background: #0A0A0A !important;
+    border: 1px solid rgba(212, 175, 55, 0.12) !important;
+    border-radius: 12px !important;
+    overflow: hidden;
+}
+
+[data-testid="stDataFrame"] table {
+    background: transparent !important;
+}
+
+[data-testid="stDataFrame"] thead th {
+    background: rgba(201, 168, 76, 0.08) !important;
+    color: #C9A84C !important;
+    font-size: 0.75rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.06em !important;
+    text-transform: uppercase !important;
+}
+
+[data-testid="stDataFrame"] tbody tr:hover td {
+    background: rgba(201, 168, 76, 0.04) !important;
+}
+
+/* ── Sidebar section labels ───────────────────────────────────────────────── */
+.sidebar-section {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #C9A84C;
+    margin: 1.25rem 0 0.5rem 0;
+    padding-bottom: 4px;
+    border-bottom: 1px solid rgba(201, 168, 76, 0.15);
+}
+
+/* ── Dividers ─────────────────────────────────────────────────────────────── */
+hr {
+    border-color: rgba(201, 168, 76, 0.12) !important;
+}
+
+/* ── Slider ───────────────────────────────────────────────────────────────── */
+[data-testid="stSlider"]>div>div>div>div {
+    background: #C9A84C !important;
+}
+
+/* ── Toast / alerts ───────────────────────────────────────────────────────── */
+[data-testid="stAlert"] {
+    border-radius: 10px !important;
+    border-left-width: 3px !important;
+}
+
+/* ── Spinner ──────────────────────────────────────────────────────────────── */
+[data-testid="stSpinner"] {
+    color: #D4AF37 !important;
+}
+
+.stSpinner>div>div {
+    border-color: rgba(212, 175, 55, 0.3) !important;
+    border-top-color: #D4AF37 !important;
+    animation: luxurious-spin 1s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite !important;
+}
+
+@keyframes luxurious-spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* ── Metric widget override ───────────────────────────────────────────────── */
+[data-testid="stMetric"] {
+    background: #0A0A0A !important;
+    border: 1px solid rgba(212, 175, 55, 0.15) !important;
+    border-radius: 12px !important;
+    padding: 1rem !important;
+}
+
+[data-testid="stMetricLabel"] {
+    color: #64748B !important;
+    font-size: 0.75rem !important;
+}
+
+[data-testid="stMetricValue"] {
+    color: #E2E8F0 !important;
+    font-family: 'Space Grotesk', sans-serif !important;
+}
+
+[data-testid="stMetricDelta"] {
+    font-size: 0.75rem !important;
+}
+
+/* ── Scrollbar ────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0A0F1E;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #1E3A5F;
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #C9A84C;
+}
